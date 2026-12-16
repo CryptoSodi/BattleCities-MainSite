@@ -122,13 +122,18 @@ const powerups = {
 const poster = document.querySelector('#poster');
 const tankKeys = Object.keys(roster);
 const tankNames = ['Vanguard', 'Striker', 'Twin Fang', 'Siegebreaker'];
+const tankSection = document.querySelector('#tanks');
+const tankSpecs = document.querySelector('.specs');
 let tankIndex = 0;
+let tankVisible = false;
+let rotationTimer;
 
-function selectTank(index) {
+function selectTank(index, announce = false) {
   tankIndex = (index + tankKeys.length) % tankKeys.length;
   const activeTank = tankKeys[tankIndex];
   const name = tankNames[tankIndex];
   const tank = roster[activeTank];
+  tankSpecs.setAttribute('aria-live', announce ? 'polite' : 'off');
   document.querySelector('#tank-name').textContent = name;
   document.querySelector('#tank-counter').textContent =
     String(tankIndex + 1).padStart(2, '0') + ' / ' + String(tankKeys.length).padStart(2, '0');
@@ -156,8 +161,34 @@ function selectTank(index) {
   poster.alt = name + ' tank';
 }
 
-document.querySelector('#previous-tank').addEventListener('click', () => selectTank(tankIndex - 1));
-document.querySelector('#next-tank').addEventListener('click', () => selectTank(tankIndex + 1));
+function scheduleTankRotation() {
+  clearTimeout(rotationTimer);
+  if (reduceMotion.matches || !tankVisible || document.hidden ||
+      tankSection.querySelector(':focus-visible')) return;
+  rotationTimer = setTimeout(() => {
+    selectTank(tankIndex + 1);
+    scheduleTankRotation();
+  }, 6000);
+}
+function moveTank(direction) {
+  selectTank(tankIndex + direction, true);
+  scheduleTankRotation();
+}
+document.querySelector('#previous-tank').addEventListener('click', () => moveTank(-1));
+document.querySelector('#next-tank').addEventListener('click', () => moveTank(1));
+tankSection.addEventListener('focusin', scheduleTankRotation);
+tankSection.addEventListener('focusout', () => setTimeout(scheduleTankRotation, 0));
+document.addEventListener('visibilitychange', scheduleTankRotation);
+reduceMotion.addEventListener('change', scheduleTankRotation);
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(entries => {
+    tankVisible = entries[0].isIntersecting;
+    scheduleTankRotation();
+  }, {threshold:0.1}).observe(tankSection);
+} else {
+  tankVisible = true;
+  scheduleTankRotation();
+}
 selectTank(0);
 const boosts = document.querySelectorAll('[data-boost]');
 for (const button of boosts) {
