@@ -14,6 +14,16 @@ const paths = {
 const numbers = new Intl.NumberFormat('en-US', {maximumFractionDigits:9});
 const format = value => numbers.format(value);
 const place = n => n + (['', 'st', 'nd', 'rd'][n] || 'th');
+// The order and 32-bit hash match RankingRowCard and BattleResultsArt in Unity.
+const portraits = ['officer', 'scout', 'pilot', 'beret'];
+
+export function portraitIndex(playerId, displayName) {
+  const key = typeof playerId === 'string' ? playerId :
+    typeof displayName === 'string' ? displayName : 'PLAYER';
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (Math.imul(hash, 31) + key.charCodeAt(i)) | 0;
+  return (hash & 0x7fffffff) % portraits.length;
+}
 
 export function roundPrizes(round, now = Date.now()) {
   const unavailable = {title:'Round prizes', status:'Status unavailable', tiers:[]};
@@ -37,7 +47,8 @@ export function topTen(data) {
     rank: row?.rank ?? i+1,
     name: (typeof row?.displayName === 'string' && row.displayName.trim()) || 'Player',
     points: row?.totalPoints,
-    matches: row?.matches
+    matches: row?.matches,
+    portrait: portraitIndex(row?.playerId, row?.displayName)
   })).filter(row => Number.isInteger(row.rank) && row.rank > 0 && row.rank <= 10 &&
     Number.isFinite(row.points) && row.points >= 0).sort((a,b) => a.rank - b.rank).slice(0,10);
 }
@@ -68,8 +79,23 @@ function tierItem({fromRank, toRank, amount}) {
 
 function playerRow(player) {
   const tr = document.createElement('tr');
-  const rank = element('td', player.rank);
-  const name = element('th', player.name);
+  const rank = document.createElement('td');
+  const badge = element('span', player.rank);
+  badge.className = 'rank-badge';
+  rank.append(badge);
+  const name = document.createElement('th');
+  const playerCell = document.createElement('span');
+  playerCell.className = 'player-cell';
+  const portrait = document.createElement('img');
+  portrait.src = 'images/game/commander-' + portraits[player.portrait] + '.png';
+  portrait.alt = '';
+  portrait.width = 40;
+  portrait.height = 40;
+  portrait.className = 'player-portrait';
+  const playerName = element('span', player.name);
+  playerName.className = 'player-name';
+  playerCell.append(portrait, playerName);
+  name.append(playerCell);
   name.scope = 'row';
   name.title = player.name;
   name.dir = 'auto';

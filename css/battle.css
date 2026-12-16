@@ -175,7 +175,7 @@ nav [aria-current]::after{
   background:linear-gradient(#113c6c,#052143);overflow:hidden;
 }
 #rankings table{width:100%;border-spacing:0;table-layout:fixed;text-align:right;font-size:clamp(18px,1.45vw,23px);font-variant-numeric:tabular-nums}
-#rankings :is(th,td){padding:6px 14px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#rankings :is(th,td){padding:4px 10px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #rankings thead{color:#d7eaff;background:linear-gradient(#175591,#0e396b);font-size:.86em;letter-spacing:.06em;text-transform:uppercase}
 #rankings thead th{padding-block:10px}
 #rankings tr>:first-child{width:16%;text-align:center;font-weight:700}
@@ -184,6 +184,17 @@ nav [aria-current]::after{
 #rankings tbody tr{background:#0a294e;color:#e1efff}
 #rankings tbody tr:nth-child(even){background:#10345f}
 #rankings tbody th{font-weight:600}
+#rankings .rank-badge{
+  display:grid;place-items:center;width:clamp(30px,3.4vw,42px);aspect-ratio:1;margin:auto;
+  border-radius:7px;background:#9dc9e9;color:#102542;font-size:clamp(17px,1.6vw,22px);
+}
+#rankings :is(.rank-1,.rank-2,.rank-3) .rank-badge{
+  background:var(--medal) center/contain no-repeat;color:white;
+  text-shadow:-1px -1px #14263b,1px -1px #14263b,-1px 1px #14263b,1px 1px #14263b;
+}
+#rankings .player-cell{display:flex;align-items:center;gap:8px;min-width:0}
+#rankings .player-portrait{flex:none;width:clamp(30px,3.3vw,40px);height:auto;aspect-ratio:1;object-fit:contain}
+#rankings .player-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #rankings tbody td:last-child{font-weight:700;color:var(--gold)}
 #rankings tbody tr:is(.rank-1,.rank-2,.rank-3){
   background:linear-gradient(180deg,#ffffff73,transparent 70%,#53200019),var(--tone);color:#102542;
@@ -574,6 +585,12 @@ dialog>a:not(.btn){margin-top:12px;text-decoration:none}
 }
 @media(max-width:410px){
   .topbar .wordmark span{display:flex;flex-direction:column;font-size:18px}
+  #rankings tr>:first-child{width:13%}
+  #rankings tr>:nth-child(2){width:44%}
+  #rankings tr>:nth-child(3){width:17%}
+  #rankings thead tr>:nth-child(3){font-size:.82em;padding-inline:1px}
+  #rankings .rank-badge,#rankings .player-portrait{width:26px}
+  #rankings .player-cell{gap:4px}
 }
 @media(max-width:340px){
   .topbar .wordmark span{display:none}

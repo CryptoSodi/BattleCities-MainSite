@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountLeaderboard, roundPrizes, topTen } from '../js/leaderboard.mjs';
+import { mountLeaderboard, portraitIndex, roundPrizes, topTen } from '../js/leaderboard.mjs';
 
 const now = Date.parse('2026-12-12T16:10:00Z');
 const round = {
@@ -45,7 +45,7 @@ test('the board orders only the top ten public scores and strips account fields'
   })).reverse();
   const top = topTen({rows});
   assert.equal(top.length,10);
-  assert.deepEqual(top[0], {rank:1, name:'User 1', points:500, matches:1});
+  assert.deepEqual(top[0], {rank:1, name:'User 1', points:500, matches:1, portrait:portraitIndex('omitted')});
   assert.equal(top[9].points,491);
 });
 
@@ -53,7 +53,16 @@ test('an empty board has no synthetic ranks and is distinct from an invalid resp
   assert.throws(() => topTen({}));
   assert.deepEqual(topTen({rows:[]}), []);
   assert.deepEqual(topTen({rows:[null, {totalPoints:0, matches:0, rank:1}]}),
-    [{rank:1, name:'Player', points:0, matches:0}]);
+    [{rank:1, name:'Player', points:0, matches:0, portrait:portraitIndex(null, null)}]);
+});
+
+test('portraits use the game’s signed 32-bit hash and player ID before display name', () => {
+  assert.equal(portraitIndex('', 'ignored'), 0);
+  assert.equal(portraitIndex('a', 'ignored'), 1);
+  assert.equal(portraitIndex('abc', 'ignored'), 2);
+  assert.equal(portraitIndex('🚀', 'ignored'), 3);
+  assert.equal(portraitIndex(null, 'abc'), 2);
+  assert.equal(portraitIndex('a', 'abc'), 1);
 });
 
 test('visible standings update automatically and catch up after a hidden tab returns', async t => {
