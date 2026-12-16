@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roundPrizes, topTen } from '../js/leaderboard.mjs';
+import { mountLeaderboard, roundPrizes, topTen } from '../js/leaderboard.mjs';
 
 const now = Date.parse('2026-12-12T16:10:00Z');
 const round = {
@@ -54,4 +54,84 @@ test('an empty board has no synthetic ranks and is distinct from an invalid resp
   assert.deepEqual(topTen({rows:[]}), []);
   assert.deepEqual(topTen({rows:[null, {totalPoints:0, matches:0, rank:1}]}),
     [{rank:1, name:'Player', points:0, matches:0}]);
+});
+
+test('visible standings update automatically and catch up after a hidden tab returns', async t => {
+  t.mock.timers.enable({apis:['setInterval', 'setTimeout', 'Date'], now});
+  const originalDocument = globalThis.document;
+  const originalHeight = globalThis.innerHeight;
+  t.after(() => {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+    if (originalHeight === undefined) delete globalThis.innerHeight;
+    else globalThis.innerHeight = originalHeight;
+  });
+  function fakeElement(text = '') {
+    return {
+      textContent:text, hidden:false, children:[], dataset:{}, attributes:{},
+      setAttribute(key, value) { this.attributes[key] = value; },
+      append(...items) { this.children.push(...items); },
+      replaceChildren(...items) { this.children = items; },
+      addEventListener() {}
+    };
+  }
+  const names = ['#rankings', 'table', '#board-message', '#score-target', '#board-note',
+    '#prize-title', '#prize-status', '#prize-tiers', 'tbody'];
+  const nodes = Object.fromEntries(names.map(name => [name, fakeElement()]));
+  nodes['#score-target'].textContent = 'Can you break into the top 10?';
+  const section = {
+    querySelector: name => nodes[name],
+    querySelectorAll: () => [],
+    getBoundingClientRect: () => ({top:0, bottom:700})
+  };
+  const events = {};
+  globalThis.document = {
+    hidden:false, createElement:() => fakeElement(),
+    addEventListener: (name, callback) => { events[name] = callback; }
+  };
+  globalThis.innerHeight = 800;
+  let currentScore = 100;
+  let scoreRequests = 0;
+  let failScores = false;
+  t.mock.method(globalThis, 'fetch', async url => {
+    const roundRequest = url.includes('leaderboard/rewards');
+    if (!roundRequest) scoreRequests++;
+    return {
+      ok:roundRequest || !failScores,
+      json:async () => roundRequest
+        ? {nextRewardAt:new Date(now + 3600000).toISOString(), enabled:false, currency:'SKR', tiers:[], rows:[]}
+        : {rows:[{rank:1, displayName:'Player', totalPoints:currentScore, matches:1}]}
+    };
+  });
+  const settle = async () => { for (let i=0; i<16; i++) await Promise.resolve(); };
+  mountLeaderboard(section, 'https://example.test');
+  await settle();
+  assert.equal(nodes.tbody.children[0].children[3].textContent, '100');
+
+  currentScore = 200;
+  t.mock.timers.tick(30000);
+  await settle();
+  assert.equal(nodes.tbody.children[0].children[3].textContent, '200');
+  assert.equal(scoreRequests, 2);
+
+  document.hidden = true;
+  currentScore = 300;
+  t.mock.timers.tick(30000);
+  await settle();
+  assert.equal(scoreRequests, 2);
+  document.hidden = false;
+  events.visibilitychange();
+  await settle();
+  assert.equal(nodes.tbody.children[0].children[3].textContent, '300');
+  assert.equal(scoreRequests, 3);
+
+  failScores = true;
+  t.mock.timers.tick(30000);
+  await settle();
+  assert.match(nodes['#board-message'].textContent, /retrying automatically/i);
+  failScores = false;
+  currentScore = 400;
+  t.mock.timers.tick(30000);
+  await settle();
+  assert.equal(nodes.tbody.children[0].children[3].textContent, '400');
 });

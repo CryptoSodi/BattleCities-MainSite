@@ -82,7 +82,6 @@ function playerRow(player) {
 export function mountLeaderboard(section, api) {
   const get = selector => section.querySelector(selector);
   const tabs = section.querySelectorAll('[data-board]');
-  const refresh = get('#refresh-ranks');
   const panel = get('#rankings');
   const table = get('table');
   const message = get('#board-message');
@@ -155,7 +154,6 @@ export function mountLeaderboard(section, api) {
     pending = controller;
     const timer = setTimeout(() => controller.abort(), 10000);
     lastLoad = Date.now();
-    refresh.disabled = true;
     panel.setAttribute('aria-busy', 'true');
     // Round scores and prizes share a request. Other periods load independently.
     const prizes = request('round', controller.signal).catch(() => null).then(data => {
@@ -166,12 +164,11 @@ export function mountLeaderboard(section, api) {
     await Promise.allSettled([prizes, scores.then(data => {
       if (controller === pending) renderScores(data);
     }).catch(() => {
-      if (controller === pending) showMessage('Scores unavailable. Try refreshing the standings.');
+      if (controller === pending) showMessage('Scores unavailable. Retrying automatically.');
     })]);
     clearTimeout(timer);
     if (controller !== pending) return;
     panel.setAttribute('aria-busy', 'false');
-    refresh.disabled = false;
     pending = null;
   }
 
@@ -184,7 +181,6 @@ export function mountLeaderboard(section, api) {
       load();
     });
   }
-  refresh.addEventListener('click', load);
   function update() {
     if (document.hidden) return;
     const expired = roundEnd && Date.now() >= roundEnd;

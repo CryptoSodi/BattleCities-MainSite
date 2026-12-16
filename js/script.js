@@ -204,7 +204,7 @@ for (const button of boosts) {
   });
 }
 
-import('./leaderboard.mjs').then(({ mountLeaderboard }) => {
+import('./leaderboard.mjs?v=20261216-auto-standings').then(({ mountLeaderboard }) => {
   mountLeaderboard(document.querySelector('#leaderboard'), API);
 }).catch(() => {
   document.querySelector('#rankings').setAttribute('aria-busy', 'false');
