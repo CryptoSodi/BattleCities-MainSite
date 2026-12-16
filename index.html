@@ -14,7 +14,7 @@
   <meta name="twitter:site" content="@BattleCitiesHQ">
   <link rel="icon" href="images/game/crest.png">
   <link rel="preload" as="font" type="font/ttf" crossorigin href="css/fonts/BarlowCondensed-Bold.ttf">
-  <link rel="stylesheet" href="css/battle.css?v=20261216-auto-standings">
+  <link rel="stylesheet" href="css/battle.css?v=20261216-socials">
   <script defer src="js/script.js?v=20261216-auto-standings"></script>
   <script defer src="js/vendor/cherry-embed-sdk-0.1.6.js"></script>
   <script defer src="js/community.js"></script>
@@ -29,6 +29,7 @@
     <symbol id="block" viewBox="0 0 34 38"><path fill="currentColor" d="M17 0 33 9 17 18 1 9zM0 11l16 9v18L0 29zm34 0v18l-16 9V20z"/></symbol>
     <symbol id="x" viewBox="0 0 24 24"><path fill="currentColor" d="M18.9 2H22l-7.1 8.2L23 22h-6.4l-5.1-7.4L5.1 22H2l8.1-9.4L2.3 2H9l4.6 6.5L18.9 2Zm-1.2 18h1.8L7.8 3.9h-2Z"/></symbol>
     <symbol id="discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.3 4.5a20 20 0 0 0-4.9-1.6l-.6 1.3a18 18 0 0 0-5.5 0l-.7-1.3c-1.7.3-3.4.8-4.9 1.6C.5 9.1-.4 13.6.1 18a20 20 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4c3.9 1.8 8.3 1.8 12.2 0l.5.4-2 1 1.3 2.1a20 20 0 0 0 6-3c.6-5.2-1-9.7-3.6-13.5ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.5s1-2.5 2.2-2.5c1.3 0 2.3 1.1 2.3 2.5S9.3 15.4 8 15.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.5s1-2.5 2.2-2.5 2.3 1.1 2.3 2.5-1 2.5-2.3 2.5Z"/></symbol>
+    <symbol id="telegram" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 3.1 2.5 10.6c-1.3.5-1.3 1.3-.2 1.7l5 1.6 1.9 5.9c.2.6.1.8.8.8.5 0 .8-.2 1.1-.5l2.5-2.4 5.1 3.8c.9.5 1.6.3 1.9-.8L24 4.5c.4-1.4-.5-2-2.1-1.4ZM8.1 13.6 19.4 6.5c.6-.4 1.1-.2.7.2l-9.3 8.4-.4 4.2-2.3-5.7Z"/></symbol>
     <symbol id="wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 9V7H5a2 2 0 0 1 0-4h13v4M3 5v14q0 2 2 2h15v-4"/><path d="M22 11h-5a2.5 2.5 0 1 0 0 5h5z"/></g></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M4 3.8c0-1.5 1.6-2.4 2.9-1.7l14.3 8.2a2 2 0 0 1 0 3.4L6.9 21.9A2 2 0 0 1 4 20.2z"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
@@ -52,7 +53,7 @@
       <a href="#timeline">Timeline</a>
     </nav>
     <div class="tools">
-      <div class="socials"><a class="social" href="https://x.com/BattleCitiesHQ" target="_blank" rel="noopener" aria-label="Battle Cities on X"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></a><a class="social" href="https://discord.gg/wdWa7SrbQc" target="_blank" rel="noopener" aria-label="Join Discord"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg></a></div>
+      <div class="socials"><a class="social" href="https://x.com/BattleCitiesHQ" target="_blank" rel="noopener" aria-label="Battle Cities on X"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></a><a class="social" href="https://battlecities.com/community" target="_blank" rel="noopener" aria-label="Join our Telegram community"><svg class="icon" aria-hidden="true"><use href="#telegram"/></svg></a><a class="social" href="https://battlecities.com/discord" target="_blank" rel="noopener" aria-label="Join Discord"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg></a></div>
       <button class="btn metal" data-dialog="wallet-panel" id="account-button"><svg class="icon" aria-hidden="true"><use href="#wallet"/></svg><span>Connect wallet</span></button>
       <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation"><span></span></button>
     </div>
@@ -277,8 +278,10 @@
           <img src="images/game/commander-officer.png" alt="" loading="lazy" width="512" height="512">
         </span>
         <h3>Find your squad</h3>
-        <div>
-          <a class="btn metal" href="https://discord.gg/wdWa7SrbQc" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg>Discord</a>
+        <div class="community-links">
+          <a class="btn metal" href="https://battlecities.com/discord" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg>Discord</a>
+          <a class="btn metal" href="https://battlecities.com/community" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#telegram"/></svg>Telegram</a>
+          <a class="btn metal" href="https://battlecities.com/telegram" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#telegram"/></svg>Telegram news</a>
           <button class="btn gold" id="cherryChatLauncher" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg>Battle chat</button>
         </div>
         <div class="presence-hud" hidden><span id="online-count"></span> online · <span id="in-game-count"></span> playing</div>
@@ -291,7 +294,7 @@
     <a class="wordmark" href="#home" aria-label="Battle Cities home"><img src="images/game/crest.png" alt="" width="76" height="76"><span>Battle <b>Cities</b></span></a>
     <span>© 2026 Battle Cities</span>
     <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a>
-    <div class="socials"><a class="social" href="https://x.com/BattleCitiesHQ" target="_blank" rel="noopener" aria-label="Battle Cities on X"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></a><a class="social" href="https://discord.gg/wdWa7SrbQc" target="_blank" rel="noopener" aria-label="Join Discord"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg></a></div>
+    <div class="socials"><a class="social" href="https://x.com/BattleCitiesHQ" target="_blank" rel="noopener" aria-label="Battle Cities on X"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></a><a class="social" href="https://battlecities.com/community" target="_blank" rel="noopener" aria-label="Join our Telegram community"><svg class="icon" aria-hidden="true"><use href="#telegram"/></svg></a><a class="social" href="https://battlecities.com/discord" target="_blank" rel="noopener" aria-label="Join Discord"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg></a></div>
   </div>
 </footer>
 <dialog id="battle-chat" aria-labelledby="chat-title">
