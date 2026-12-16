@@ -113,11 +113,17 @@ const roster = {
 };
 const powerups = {
   shield: 'Shield temporarily protects your tank from damage.',
-  defence: 'Base Defence reinforces the walls around your eagle.',
+  defence: 'Base Defence turns the walls around your eagle to steel for a time.',
   freeze: 'Freeze stops enemy tanks for a short time.',
   speed: 'Speed lets you cross the map faster for a quick return to base.',
-  star: 'Star upgrades your current tank for the rest of its life.',
-  life: 'Extra Life gives you another chance to finish the stage.'
+  star: 'Star upgrades your tank by one tier.',
+  'zoom-out': 'Zoom Out pulls the camera back so you can see more of the battlefield.',
+  wipeout: 'Wipeout deals one point of damage to each computer-controlled enemy tank. Tougher enemies can survive.',
+  life: 'Extra Life gives you another chance to finish the stage.',
+  'max-healer': 'Max Healer restores your tank to its maximum health.',
+  'health-healer': '+2 Health restores two health points, up to your tank’s maximum.',
+  'rapid-shooter': 'Rapid 10s increases your firing rate fourfold for 10 seconds.',
+  'rapid-shooter-long': 'Rapid 60s increases your firing rate fourfold for 60 seconds.'
 };
 const poster = document.querySelector('#poster');
 const tankKeys = Object.keys(roster);

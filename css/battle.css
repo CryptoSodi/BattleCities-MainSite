@@ -301,8 +301,8 @@ button[aria-pressed=true]{color:#172d47;border-color:#ffe486;background:linear-g
 #stats span{min-width:18px;text-align:right}
 .specs .btn{font-size:22px;min-width:175px}
 .loadout{padding-top:34px;border-top:1px solid var(--edge);max-width:900px;margin:auto}
-.boosts{margin:25px auto}
-.boosts button{flex-direction:column;font-size:17px}
+.boosts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:25px auto}
+.boosts button{flex-direction:column;font-size:17px;line-height:1.1;min-height:132px}
 .boosts img{width:74px;height:74px;filter:drop-shadow(0 3px 3px #00183055)}
 .loadout p{font-size:20px}
 
@@ -467,7 +467,7 @@ dialog>a:not(.btn){margin-top:12px;text-decoration:none}
   .tasks{grid-template-columns:repeat(2,1fr);gap:22px}
   .tank-picker{gap:10px}
   .boosts{gap:10px}
-  .boosts button{font-size:15px;padding:7px 4px}
+  .boosts button{font-size:15px;padding:7px 4px;min-height:115px}
   .boosts img{max-width:80%;height:60px}
   .community .btn{padding-inline:10px;font-size:16px}
   footer .wrap{gap:16px}
@@ -549,7 +549,7 @@ dialog>a:not(.btn){margin-top:12px;text-decoration:none}
   #stats{text-align:left}
   .tank-art{height:clamp(240px,58vw,360px)}
   .tank-picker{gap:14px;margin-top:28px}
-  .boosts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .boosts{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   .tasks img{width:78px;height:78px}
   .tasks h3{font-size:23px}
   .tasks .btn{font-size:16px;padding:.5em .7em}
