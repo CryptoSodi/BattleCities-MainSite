@@ -23,6 +23,9 @@ test('API serves live state while protected files remain unreachable', async () 
   });
   try {
     const { port } = server.address();
+    const boardResponse = await fetch(`http://127.0.0.1:${port}/js/leaderboard.mjs`);
+    assert.equal(boardResponse.status, 200);
+    assert.match(boardResponse.headers.get('content-type'), /^text\/javascript/);
     const stateResponse = await fetch(`http://127.0.0.1:${port}/api/presale/state`);
     const state = await stateResponse.json();
     assert.equal(stateResponse.status, 200);

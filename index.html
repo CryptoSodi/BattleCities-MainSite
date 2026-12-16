@@ -1,503 +1,322 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="presale-api-base" content="https://api.battlecities.com">
-<title>BATTLE CITIES</title>
-<script>
-try {
-  if (sessionStorage.getItem('battlecities:deployment-arrival') === 'main') {
-    document.documentElement.classList.add('deployment-arrival');
-  }
-} catch {}
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="icon" href="images/battle-cities-mark.png" type="image/png">
-<!-- External libraries: icon set + smooth-scroll -->
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
-<script src="js/vendor/cherry-embed-sdk-0.1.6.js" defer></script>
-<script src="js/vendor/gsap.min.js" defer></script>
-<script src="js/vendor/ScrollTrigger.min.js" defer></script>
-<script src="js/vendor/solana-web3.min.js" defer></script>
-<!-- Page styles, moved out into its own file -->
-<link rel="stylesheet" href="css/style.css?v=20260912-header-wallet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062344">
+  <title>Battle Cities | Multiplayer Tank Battles on Solana</title>
+  <meta name="description" content="Play Battle Cities in your browser or on Solana Seeker. Pick a tank, defend your base with friends, and compete for a place in the top 10.">
+  <meta property="og:title" content="Battle Cities — Build. Defend. Conquer.">
+  <meta property="og:description" content="Multiplayer tank battles on Solana. Play on the web and Solana Seeker.">
+  <meta property="og:image" content="https://battlecities.com/images/game/battlefield.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@BattleCitiesHQ">
+  <link rel="icon" href="images/game/crest.png">
+  <link rel="preload" as="font" type="font/ttf" crossorigin href="css/fonts/BarlowCondensed-Bold.ttf">
+  <link rel="stylesheet" href="css/battle.css">
+  <script defer src="js/script.js"></script>
+  <script defer src="js/vendor/cherry-embed-sdk-0.1.6.js"></script>
+  <script defer src="js/community.js"></script>
 </head>
 <body>
-
-<!-- Fixed full-page decorative grid background -->
-<div class="grid-bg"></div>
-
-<div class="deployment-overlay" id="deploymentOverlay" aria-hidden="true">
-  <div class="deployment-door deployment-door-left" aria-hidden="true"><i></i></div>
-  <div class="deployment-door deployment-door-right" aria-hidden="true"><i></i></div>
-  <div class="deployment-readout" role="status" aria-live="assertive">
-    <small id="deploymentEyebrow">DEPLOYING // BATTLEFIELD SEQUENCE</small>
-    <b id="deploymentTitle">ENTERING BATTLEFIELD</b>
-    <strong id="deploymentSector">SECTOR 01</strong>
-    <i aria-hidden="true"><em></em></i>
-    <span id="deploymentStatus">SYSTEMS ONLINE // ARMOR READY</span>
-  </div>
-</div>
-
-<!-- ================= TOP NAVBAR (desktop) ================= -->
-<nav>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="sol-shine" x1="0" x2=".95" y1="1" y2="0">
+      <stop stop-color="#b844ff"/><stop offset=".5" stop-color="#5796ff"/><stop offset="1" stop-color="#00ffa3"/>
+    </linearGradient>
+    <symbol id="solana" viewBox="0 0 32 28"><path fill="url(#sol-shine)" d="M5 1h26L26 7H0zm-5 10h26l5 6H5zm5 10h26l-5 6H0z"/></symbol>
+    <symbol id="block" viewBox="0 0 34 38"><path fill="currentColor" d="M17 0 33 9 17 18 1 9zM0 11l16 9v18L0 29zm34 0v18l-16 9V20z"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path fill="currentColor" d="M18.9 2H22l-7.1 8.2L23 22h-6.4l-5.1-7.4L5.1 22H2l8.1-9.4L2.3 2H9l4.6 6.5L18.9 2Zm-1.2 18h1.8L7.8 3.9h-2Z"/></symbol>
+    <symbol id="discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.3 4.5a20 20 0 0 0-4.9-1.6l-.6 1.3a18 18 0 0 0-5.5 0l-.7-1.3c-1.7.3-3.4.8-4.9 1.6C.5 9.1-.4 13.6.1 18a20 20 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4c3.9 1.8 8.3 1.8 12.2 0l.5.4-2 1 1.3 2.1a20 20 0 0 0 6-3c.6-5.2-1-9.7-3.6-13.5ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.5s1-2.5 2.2-2.5c1.3 0 2.3 1.1 2.3 2.5S9.3 15.4 8 15.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.5s1-2.5 2.2-2.5 2.3 1.1 2.3 2.5-1 2.5-2.3 2.5Z"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 9V7H5a2 2 0 0 1 0-4h13v4M3 5v14q0 2 2 2h15v-4"/><path d="M22 11h-5a2.5 2.5 0 1 0 0 5h5z"/></g></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M4 3.8c0-1.5 1.6-2.4 2.9-1.7l14.3 8.2a2 2 0 0 1 0 3.4L6.9 21.9A2 2 0 0 1 4 20.2z"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 1 3.4 7 7.6 1-5.5 5.4 1.3 7.6-6.8-3.6L5.2 22l1.3-7.6L1 9l7.6-1z"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M20 14a4 4 0 0 1-4 4H9l-6 4V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3ZM7 9h9m-9 4h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="laurel" viewBox="0 0 25 57"><path fill="currentColor" d="M20 1c-.3 6-3.2 9-7.2 11.3C12.9 6.2 16 3 20 1ZM10.6 7c1.2 4.5-.1 8.2-2.8 11.8C6 13.9 7.7 10.2 10.6 7Zm5.5 6.5c-1.4 4.4-4.8 6.5-8.2 7.2.9-4.8 4.2-6.2 8.2-7.2zM3.7 15c3 3.4 3.5 7.4 2.4 11.6C2.4 24 2 19.8 3.7 15Zm9.5 6.5c-.7 4.6-3.1 7.4-6.8 8.9-.1-4.2 2.8-7.9 6.8-8.9ZM.3 25.3c4.5 2.2 6.2 6.4 6.1 10.7C2.5 34 .5 30.6.3 25.3Zm12.5 3.8c.6 4.8-1 8.2-4.5 10.8-1.4-4.3 1.1-8.8 4.5-10.8ZM1.1 36c5 1.3 8 4.8 9.4 9.2C5 44.2 2.5 41 1.1 36Zm13.2.7c2.9 4.1 2.3 8.3.8 11.9-3.3-2.7-3.2-7.6-.8-11.9ZM6 46c5.3-.2 10.3 2.6 13.2 6.4-5.6 1-9.9-1.7-13.2-6.4Zm12.2-3.8c4.6 3 5 7.5 5 11.7-4.8-2.2-5.6-7.7-5-11.7Z"/></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#leaderboard">Skip to leaderboard</a>
+<header class="topbar">
   <div class="nav-inner">
-    <a class="logo main-brand" href="#hero" aria-label="Battle Cities home">
-      <span class="logo-box"><img class="coin-logo" src="images/battle-cities-mark.png" alt=""></span>
-    </a>
-    <div class="navlinks">
-      <a href="#tokenomics"><svg data-lucide="pie-chart" class="icon"></svg>Token</a>
-      <a href="#timeline"><svg data-lucide="calendar-clock" class="icon"></svg>Timeline</a>
-<a href="whitepaper.html" data-deployment-url="whitepaper.html" data-deployment-arrival="whitepaper" data-deployment-label="WHITEPAPER v0.4"><svg data-lucide="file-text" class="icon"></svg>Whitepaper</a>
-      <a href="#faq"><svg data-lucide="help-circle" class="icon"></svg>FAQ</a>
-    </div>
-    <div class="nav-actions">
-      <div class="presence-hud" aria-live="polite" aria-label="BattleCities live presence" hidden>
-        <span class="presence-led" aria-hidden="true"></span>
-        <span class="presence-round">LIVE</span>
-        <span class="presence-divider" aria-hidden="true">·</span>
-        <span id="online-count">--</span> ONLINE
-        <span class="presence-divider" aria-hidden="true">·</span>
-        <span id="in-game-count">--</span> PLAYING
-      </div>
-      <div class="mission-wallet">
-        <button type="button" class="navcta" id="mission-wallet-connect" aria-describedby="mission-wallet-status">Connect Wallet</button>
-        <span id="mission-wallet-status" role="status" aria-live="polite"></span>
-      </div>
+    <a class="wordmark" href="#home" aria-label="Battle Cities home"><img src="images/game/crest.png" alt="" width="76" height="76"><span>Battle <b>Cities</b></span></a>
+    <nav id="nav" aria-label="Main">
+      <a href="#home" aria-current="location">Home</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#seeker">Seeker</a>
+      <a href="#tanks">Tanks</a>
+      <a href="#missions">Missions</a>
+      <a href="#timeline">Timeline</a>
+    </nav>
+    <div class="tools">
+      <div class="socials"><a class="social" href="https://x.com/BattleCitiesHQ" target="_blank" rel="noopener" aria-label="Battle Cities on X"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></a><a class="social" href="https://discord.gg/wdWa7SrbQc" target="_blank" rel="noopener" aria-label="Join Discord"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg></a></div>
+      <button class="btn metal" data-dialog="wallet-panel" id="account-button"><svg class="icon" aria-hidden="true"><use href="#wallet"/></svg><span>Connect wallet</span></button>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation"><span></span></button>
     </div>
   </div>
-</nav>
-
-<!-- ================= BOTTOM NAVBAR (mobile only, hidden on desktop via CSS) ================= -->
-<nav class="bottom-nav" aria-label="Mobile navigation">
-  <a href="#tokenomics" class="bn-item" data-section="tokenomics"><svg data-lucide="pie-chart"></svg><span>Token</span></a>
-  <a href="#timeline" class="bn-item" data-section="timeline"><svg data-lucide="calendar-clock"></svg><span>Timeline</span></a>
-  <a href="whitepaper.html" class="bn-item" data-deployment-url="whitepaper.html" data-deployment-arrival="whitepaper" data-deployment-label="WHITEPAPER v0.4"><svg data-lucide="file-text"></svg><span>Whitepaper</span></a>
-</nav>
-
-<!-- ================= HERO ================= -->
-<section class="hero" id="hero">
-  <div class="hero-inner">
-    <div class="hero-main">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> SOLANA / GAME LIVE</div>
-        <div class="hero-title-row"><h1><span class="glitch" data-text="BATTLE">BATTLE</span><br><span class="hero-cities">CITIES</span></h1></div>
-        <p class="hero-sub">
-          BattleCities brings tactical arcade action and a player-powered economy to <b>Solana</b>. Build your loadout, battle for high scores, and rise through the ranks.
-        </p>
-        <div class="hero-actions">
-          <a href="https://play.battlecities.com/?arrival=main-site" class="btn btn-play" data-deployment-url="https://play.battlecities.com/?arrival=main-site" data-deployment-arrival="game" data-deployment-sector="01" aria-label="Play Battle Cities">
-            <svg data-lucide="gamepad-2" class="icon"></svg>Play Game
-          </a>
-          <a href="#tokenomics" class="btn btn-ghost"><svg data-lucide="pie-chart" class="icon"></svg>View Tokenomics</a>
-        </div>
-      </div>
-      <div class="hero-media">
-        <img src="images/hero.png" alt="BattleCities console">
+</header>
+<main>
+  <section class="hero" id="home" aria-labelledby="title">
+    <div class="landscape" aria-hidden="true">
+      <img src="images/game/battlefield.png" fetchpriority="high" width="1672" height="941" alt="">
+    </div>
+    <div class="motes" aria-hidden="true"></div>
+    <div class="hero-content">
+      <h1 id="title"><img src="images/game/logo.png" alt="Battle Cities — Build. Defend. Conquer." width="1254" height="1254" fetchpriority="high"></h1>
+      <p><svg class="icon" aria-hidden="true"><use href="#star"/></svg>Multiplayer tank battles on Solana<svg class="icon" aria-hidden="true"><use href="#star"/></svg></p>
+      <div class="hero-buttons">
+        <a class="btn gold" href="https://play.battlecities.com/?arrival=main-site"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Play now</a>
+        <a class="btn seeker store-link" href="solanadappstore://details?id=sol.battle.cities"><svg class="icon" aria-hidden="true"><use href="#solana"/></svg><span><small>Live on</small>Solana Seeker</span></a>
       </div>
     </div>
-    <div class="hero-lower">
-      <section class="x-missions" aria-label="Battle Cities X missions">
-        <div class="x-missions__top">
+    <a class="scroll-cue" href="#leaderboard" aria-label="See the leaderboard and round prizes"><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></a>
+  </section>
+  <section id="leaderboard" aria-labelledby="rank-title">
+    <div class="prize-strip">
+      <div class="wrap">
+        <div class="prize-heading">
+          <img src="images/game/trophy.png" width="74" height="74" alt="">
           <div>
-            <div class="x-missions__head"><span class="pulse"></span><span> BOUNTY HUB &amp; SOCIAL MISSIONS</span></div>
-            <p>Complete tactical missions to earn <b>$BATC Fuel Units</b> and join the Battle Cities command network.</p>
-          </div>
-          <div class="x-missions__status" aria-label="Mission rewards">
-            <div><span>MISSION REWARD</span><strong>+5 FUEL</strong></div>
-            <i></i>
-            <div><span>NETWORK</span><strong>SOLANA</strong></div>
+            <h3 id="prize-title">Round prizes</h3>
+            <p id="prize-status">Checking payouts…</p>
           </div>
         </div>
-        <div class="x-missions__body">
-          <div class="x-missions__grid">
-            <article class="x-mission" data-x-mission="follow"><span class="x-mission__step">MISSION 01</span><span class="x-mission__reward">+5 FUEL</span><div class="x-mission__body"><span class="x-mission__art" aria-hidden="true"><img src="images/social-x-follow.png" alt="" width="1280" height="1280"></span><div class="x-mission__copy"><b>Follow Battle Cities</b><small>Connect your X account, then follow @BattleCitiesHQ.</small><small class="x-mission__result" aria-live="polite"></small></div></div><a href="https://api.battlecities.com/api/integrations/x/oauth/start" class="btn btn-ghost x-mission__action" id="x-connect-button" target="_blank" rel="noopener noreferrer"><svg data-lucide="at-sign" class="icon" aria-hidden="true"></svg>Connect X</a></article>
-            <article class="x-mission" data-x-mission="repost"><span class="x-mission__step">MISSION 02</span><span class="x-mission__reward">+5 FUEL</span><div class="x-mission__body"><span class="x-mission__art" aria-hidden="true"><img src="images/social-x-repost.png" alt="" width="1280" height="1280"></span><div class="x-mission__copy"><b>Repost campaign post</b><small>Share the active Battle Cities campaign post.</small><small class="x-mission__result" aria-live="polite"></small></div></div><a href="#" class="btn btn-ghost x-mission__action" id="x-repost-button" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg data-lucide="repeat-2" class="icon" aria-hidden="true"></svg>Locked</a></article>
-            <article class="x-mission" data-x-mission="comment"><span class="x-mission__step">MISSION 03</span><span class="x-mission__reward">+5 FUEL</span><div class="x-mission__body"><span class="x-mission__art" aria-hidden="true"><img src="images/social-x-comment.png" alt="" width="1280" height="1280"></span><div class="x-mission__copy"><b>Comment on campaign post</b><small>Reply to the active Battle Cities campaign post.</small><small class="x-mission__result" aria-live="polite"></small></div></div><a href="#" class="btn btn-ghost x-mission__action" id="x-comment-button" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg data-lucide="message-square" class="icon" aria-hidden="true"></svg>Locked</a></article>
-          </div>
-          <article class="x-mission x-mission--discord" data-x-mission="discord"><span class="x-mission__step">DISCORD</span><span class="x-mission__reward x-mission__reward--community">+5 FUEL</span><div class="x-mission__body"><span class="x-mission__art" aria-hidden="true"><img src="images/social-discord.png" alt="" width="1536" height="1536"></span><div class="x-mission__copy"><b>Join &amp; verify Discord</b><small>Join the Battle Cities server, then verify membership to claim Fuel.</small><small class="x-mission__result" aria-live="polite"></small></div></div><a href="https://api.battlecities.com/api/integrations/discord/oauth/start" class="btn btn-ghost x-mission__action" id="discord-verify-button" target="_blank" rel="noopener noreferrer"><svg data-lucide="messages-square" class="icon" aria-hidden="true"></svg>Join &amp; Verify</a></article>
-        </div>
-      </section>
-      <div class="hero-details">
-        <a
-          class="hero-dapp-store"
-          href="https://r2.solanamobiledappstore.com/a/4657ba649b8c88285f9e18682a9145b70fdf5bbf8831d75212a8bf457e50de29.apk"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Get Battle Cities on the Solana dApp Store"
-        >
-          <img src="images/solana-dapp-store.png" alt="Get it on Solana dApp Store" width="465" height="160">
-        </a>
-        <!-- Quick-glance stats row -->
-        <div class="hero-stats">
-          <div><div class="num"><svg data-lucide="coins" class="icon"></svg><span class="text-white">50M</span></div><div class="lbl">Total Supply</div></div>
-          <div><div class="num"><svg data-lucide="shield-alert" class="icon"></svg><span class="text-white">SOLANA</span></div><div class="lbl">Network</div></div>
-        </div>
+        <ul id="prize-tiers" aria-labelledby="prize-title" aria-describedby="prize-status"></ul>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- Scrolling warning marquee that bridges the hero and tokenomics sections -->
-<div class="hazard-bar">
-  <div class="hazard-track">
-    <span><svg data-lucide="loader-circle" class="icon"></svg> BATTLEFIELD LOADING // SECTOR 01</span>
-    <span><svg data-lucide="shield-check" class="icon"></svg> ARMOR SYSTEMS ONLINE // TANKS READY</span>
-    <span><svg data-lucide="crosshair" class="icon"></svg> TARGETING GRID LOCKED // STAND BY</span>
-    <span><svg data-lucide="zap" class="icon"></svg> RELOADING CANNON // PREPARE FOR BATTLE</span>
-    <span><svg data-lucide="loader-circle" class="icon"></svg> BATTLEFIELD LOADING // SECTOR 01</span>
-    <span><svg data-lucide="shield-check" class="icon"></svg> ARMOR SYSTEMS ONLINE // TANKS READY</span>
-    <span><svg data-lucide="crosshair" class="icon"></svg> TARGETING GRID LOCKED // STAND BY</span>
-    <span><svg data-lucide="zap" class="icon"></svg> RELOADING CANNON // PREPARE FOR BATTLE</span>
-  </div>
-</div>
-
-<!-- ================= TOKENOMICS ================= -->
-<section class="tokenomics" id="tokenomics">
-  <div class="sec-head reveal">
-    <div class="sec-tag"><svg data-lucide="pie-chart" class="icon"></svg>Token Distribution</div>
-    <h2>Tokenomics <span class="brand-name"><span class="glitch" data-text="BATTLE">BATTLE</span> <span class="brand-cities">CITIES</span></span></h2>
-    <p>A fixed total supply of 50,000,000 $BATC, allocated transparently to support long-term growth with no hidden inflation.</p>
-  </div>
-
-  <div class="tok-grid">
-    <!-- Static token info card -->
-    <div class="pixel-frame hover-lift reveal">
-      <div class="pixel-frame-inner">
-        <div class="terminal-head"><svg data-lucide="terminal" class="icon"></svg>&nbsp;batc_supply.log</div>
-        <div class="terminal-body">
-          <div class="info-row"><span class="k"><svg data-lucide="cat" class="icon"></svg>Token Name</span><span class="v brand-name"><span class="glitch" data-text="BATTLE">BATTLE</span> <span class="brand-cities">CITIES</span></span></div>
-          <div class="info-row"><span class="k"><svg data-lucide="hash" class="icon"></svg>Symbol</span><span class="v accent">$BATC</span></div>
-          <div class="info-row"><span class="k"><svg data-lucide="link" class="icon"></svg>Standard</span><span class="v">SPL Token (Solana)</span></div>
-          <div class="info-row"><span class="k"><svg data-lucide="coins" class="icon"></svg>Total Supply</span><span class="v">50,000,000 BATC</span></div>
-          <div class="info-row"><span class="k"><svg data-lucide="gamepad-2" class="icon"></svg>Utility</span><span class="v accent">In-game Economy</span></div>
-          <div class="info-row"><span class="k"><svg data-lucide="lock" class="icon"></svg>Network</span><span class="v">Solana Mainnet</span></div>
-          <div class="info-row"><span class="k"><svg data-lucide="shield-check" class="icon"></svg>Token Mint</span><span class="v accent">Published At Launch</span></div>
+    <div class="wrap competition">
+      <div class="challenge">
+        <div class="cup" aria-hidden="true">
+          <svg class="icon"><use href="#laurel"/></svg>
+          <img src="images/game/trophy.png" width="176" height="176" alt="">
+          <svg class="icon"><use href="#laurel"/></svg>
         </div>
+        <h2 id="rank-title">Leader<em>board</em></h2>
+        <p id="score-target">Can you break into the top 10?</p>
+        <a class="btn gold" href="https://play.battlecities.com/?arrival=main-site"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Play now</a>
+      </div>
+      <div class="standings">
+        <div class="switch" role="group" aria-label="Leaderboard period">
+          <button aria-pressed="true" data-board="all">All time</button>
+          <button aria-pressed="false" data-board="round">This round</button>
+          <button aria-pressed="false" data-board="season">Season</button>
+          <button id="refresh-ranks" aria-label="Refresh standings" title="Refresh standings">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></svg>
+          </button>
+        </div>
+        <div id="rankings" aria-busy="true">
+          <table hidden>
+            <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Battles</th><th scope="col">Points</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p id="board-message" role="status">Loading standings…</p>
+        </div>
+        <p id="board-note" hidden></p>
       </div>
     </div>
-
-    <div>
-      <!-- Allocation bars are injected here dynamically by script.js -->
-      <div class="alloc-list reveal" id="alloc-list"></div>
+  </section>
+  <aside class="honours" aria-label="Awards and technology">
+    <div class="wrap">
+      <a class="award" href="https://x.com/BattleCitiesHQ/status/2127764662095900989" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#laurel"/></svg><span><strong>1st Place</strong>MagicBlock Blitz V9</span><svg class="icon" aria-hidden="true"><use href="#laurel"/></svg>
+      </a>
+      <a class="award" href="https://solanamobile.com/blog/clock-in-hackathon-winners" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#laurel"/></svg><span><strong>4th Place</strong>Solana Mobile Clock In</span><svg class="icon" aria-hidden="true"><use href="#laurel"/></svg>
+      </a>
+      <a class="tech sol" href="https://solana.com/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#solana"/></svg><span>Built on<strong>Solana</strong></span></a>
+      <a class="tech" href="https://www.magicblock.xyz/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#block"/></svg><span>Powered by<strong>MagicBlock</strong></span></a>
     </div>
-  </div>
-</section>
+  </aside>
 
-<!-- ================= BUY / PURCHASE FLOW ================= -->
-<section id="purchase" hidden>
-  <!-- Numbers below (cd-d / cd-h / cd-m / cd-s) are updated every second by script.js -->
-  <div class="purchase-deadline reveal" aria-label="Presale deadline">
-    <div class="sec-tag center"><svg data-lucide="timer" class="icon"></svg>Presale Deadline</div>
-    <h3 class="cds-title">Presale Ends In</h3>
-    <div class="clock mono cds-clock" id="countdown">
-      <div class="box"><div class="n" id="cd-d">00</div><div class="u">Days</div></div>
-      <span class="cds-colon">:</span>
-      <div class="box"><div class="n" id="cd-h">00</div><div class="u">Hours</div></div>
-      <span class="cds-colon">:</span>
-      <div class="box"><div class="n" id="cd-m">00</div><div class="u">Minutes</div></div>
-      <span class="cds-colon">:</span>
-      <div class="box highlight"><div class="n" id="cd-s">00</div><div class="u">Seconds</div></div>
-    </div>
-    <p class="cds-note"><svg data-lucide="triangle-alert" class="icon"></svg>The presale ends when the timer reaches zero.</p>
-  </div>
-
-  <div class="sec-head reveal">
-    <div class="sec-tag"><svg data-lucide="wallet" class="icon"></svg>Take Part</div>
-    <h2>Buy $BATC Now</h2>
-    <p>Choose a payment method, enter the amount, and secure your allocation before the presale price rises to the next stage.</p>
-  </div>
-
-  <div class="purchase-wrap">
-    <!-- Left column: presale progress + stage list -->
-    <div>
-      <div class="pixel-frame hover-lift reveal">
-        <div class="pixel-frame-inner terminal-body">
-          <div class="progress-top">
-            <div class="raised-summary"><span class="raised" id="available-batc">--</span><span class="raised-label">BATC available in this stage</span></div>
-            <div class="goal mono" id="stage-allocation">Current stage allocation: -- BATC</div>
-          </div>
-          <div class="progress-track" id="progress-track"></div>
-          <div class="progress-meta">
-            <span><svg data-lucide="trending-up" class="icon"></svg> <span id="progress-pct">0</span>% Sold</span>
-            <span class="accent"><svg data-lucide="users" class="icon"></svg> <span id="participant-count">--</span> Participants</span>
-          </div>
-
-          <div class="stage-list" aria-label="Presale stages">
-            <div class="stage stage-head" aria-hidden="true">
-              <span>Stage</span><span>Price (SOL)</span><span>BATC Sold</span><span>BATC Remaining</span>
-            </div>
-            <div class="stage active" data-stage-id="1">
-              <span class="tag"><svg data-lucide="flame" class="icon"></svg>Stage 1</span>
-              <span class="price" data-stage-price>$0.005</span>
-              <span class="stage-value" data-stage-sold>--</span>
-              <span class="stage-value" data-stage-remaining>--</span>
-            </div>
-            <div class="stage" data-stage-id="2">
-              <span class="tag"><svg data-lucide="lock" class="icon"></svg>Stage 2</span>
-              <span class="price" data-stage-price>$0.006</span>
-              <span class="stage-value" data-stage-sold>--</span>
-              <span class="stage-value" data-stage-remaining>--</span>
-            </div>
-            <div class="stage" data-stage-id="3">
-              <span class="tag"><svg data-lucide="lock" class="icon"></svg>Stage 3</span>
-              <span class="price" data-stage-price>$0.0135</span>
-              <span class="stage-value" data-stage-sold>--</span>
-              <span class="stage-value" data-stage-remaining>--</span>
-            </div>
-            <div class="stage stage-total">
-              <span>Total</span><span></span><span id="total-sold">--</span><span id="total-available">--</span>
-            </div>
-          </div>
-
-          <div class="danger-badge red" style="margin-top:22px;"><svg data-lucide="skull" class="icon"></svg>Price increases every stage — do not miss out</div>
-        </div>
+  <section class="mobile-game section" id="seeker" aria-labelledby="mobile-heading">
+    <div class="wrap">
+      <div class="brief">
+        <h2 id="mobile-heading"><span><svg class="icon" aria-hidden="true"><use href="#solana"/></svg>Live on</span>Solana <em>Seeker</em></h2>
+        <p>Pick your tank and defend the base with touch controls. Find <strong>Battle Cities</strong> in the Solana dApp Store on your Seeker.</p>
+        <a class="btn gold store-link" href="solanadappstore://details?id=sol.battle.cities">Open in dApp Store <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-    </div>
-
-    <!-- Right column: buy widget (pay amount -> receive amount calculator) -->
-    <div class="pixel-frame hover-lift reveal">
-      <div class="pixel-frame-inner terminal-body">
-        <div class="buy-tabs" aria-label="Payment method">
-          <div class="buy-tab active" aria-label="Pay with SOL"><svg data-lucide="coins" class="icon"></svg>Pay with SOL</div>
-        </div>
-
-        <div class="field">
-          <label>You Pay</label>
-          <div class="input-box" id="payBox">
-            <input type="number" id="payAmount" placeholder="0.0" min="0" step="any" inputmode="decimal" autocomplete="off" oninput="onPayAmountInput()">
-            <span class="unit" id="payUnit">SOL</span>
-          </div>
-          <!-- Quick-amount preset buttons are injected here by script.js -->
-          <div class="quick-amounts" id="quickAmounts"></div>
-        </div>
-
-        <div class="swap-icon"><span><svg data-lucide="arrow-down" class="icon"></svg></span></div>
-
-        <div class="field">
-          <label>You Receive</label>
-          <div class="input-box">
-            <input type="text" id="receiveAmount" placeholder="0.0" disabled>
-            <span class="unit">BATC</span>
+      <div class="phone-preview">
+        <div class="handset">
+          <div class="display" aria-live="polite">
+            <img id="mobile-tanks" src="images/game/seeker-tanks.png" alt="Battle Cities tank selection with Vanguard, Striker and Twin Fang" width="844" height="390" loading="lazy">
+            <img id="mobile-battle" src="images/game/seeker-battle.png" alt="Battle Cities arena with the movement pad on the left and action buttons on the right" width="1280" height="720" loading="lazy" hidden>
           </div>
         </div>
-
-        <div class="rate-line"><span>Current Rate</span><span id="rateText">Loading live rate…</span></div>
-        <div class="rate-line"><span>Price per Token</span><span id="token-price">$0.005</span></div>
-        <div class="wallet-line" id="wallet-line" hidden><span class="wallet-dot" aria-hidden="true"></span><span id="wallet-address"></span><button type="button" id="copy-wallet">Copy</button><button type="button" id="disconnect-wallet">Disconnect</button></div>
-
-        <button class="btn btn-primary buy-btn" id="buy-button" type="button" onclick="connectWallet()"><svg data-lucide="wallet" class="icon"></svg><span id="buy-button-label">Connect Phantom</span></button>
-        <div class="purchase-status" id="purchase-status" role="status" aria-live="polite"></div>
-        <div class="purchase-progress" id="purchase-progress" aria-live="polite" hidden>
-          <div class="purchase-progress-row" id="payment-progress-row">
-            <span class="purchase-progress-icon" aria-hidden="true">1</span>
-            <span><b>SOL payment</b><small id="payment-progress-text">Waiting for confirmation</small></span>
-            <a id="payment-explorer-link" target="_blank" rel="noreferrer">Explorer ↗</a>
-          </div>
-          <div class="purchase-progress-row" id="allocation-progress-row">
-            <span class="purchase-progress-icon" aria-hidden="true">2</span>
-            <span><b>Allocation record</b><small id="allocation-progress-text">Recorded after payment verification</small></span>
-            <button type="button" id="retry-allocation" hidden>Retry verification</button>
-          </div>
-        </div>
-        <p class="buy-note"><svg data-lucide="triangle-alert" class="icon"></svg><span><b>MAINNET:</b> Your first BATC purchase also creates your token account and includes its one-time Solana rent. Review the wallet, amount, and network before confirming.</span></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<dialog class="purchase-dialog" id="purchase-dialog" aria-labelledby="purchase-dialog-title">
-  <form method="dialog" class="purchase-dialog-card pixel-frame">
-    <div class="pixel-frame-inner">
-      <div class="sec-tag"><svg data-lucide="shield-check" class="icon"></svg>Verify Transaction</div>
-      <h3 id="purchase-dialog-title">Review mainnet purchase</h3>
-      <div class="purchase-summary" aria-label="Purchase summary">
-        <div class="purchase-summary-item">
-          <span>You pay</span>
-          <strong id="confirm-pay">--</strong>
-        </div>
-        <span class="purchase-summary-divider" aria-hidden="true"></span>
-        <div class="purchase-summary-item is-allocation">
-          <span>You receive</span>
-          <strong id="confirm-receive">--</strong>
+        <div class="switch" role="group" aria-label="Mobile game previews">
+          <button aria-controls="mobile-tanks" aria-pressed="true">Tank selection</button>
+          <button aria-controls="mobile-battle" aria-pressed="false">Gameplay</button>
         </div>
       </div>
-      <div class="purchase-details-head">
-        <span>Transfer details</span>
-        <span>Mainnet</span>
+    </div>
+  </section>
+
+  <section class="hangar section" id="tanks" aria-labelledby="tank-heading">
+    <div class="wrap">
+      <h2 id="tank-heading">Choose <em>your tank</em></h2>
+      <div class="tank-picker" role="group" aria-label="Select a tank">
+        <button type="button" id="previous-tank" aria-label="Previous tank"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <p><span id="tank-counter">01 / 04</span><strong id="tank-name">Vanguard</strong></p>
+        <button type="button" id="next-tank" aria-label="Next tank"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
-      <dl class="purchase-breakdown">
-        <div><dt>Token price</dt><dd id="confirm-price">--</dd></div>
-        <div><dt>Stage</dt><dd id="confirm-stage">--</dd></div>
-        <div><dt>Network</dt><dd>Solana Mainnet</dd></div>
-        <div><dt>Treasury</dt><dd><button type="button" id="confirm-treasury" class="copy-address mono" title="Copy full treasury address">--</button></dd></div>
-      </dl>
-      <p class="dialog-note">Phantom will show the exact transfer before you sign. Network fees are additional.</p>
-      <p class="dialog-error" id="purchase-dialog-error" role="alert" hidden></p>
-      <div class="dialog-actions">
-        <button class="btn btn-ghost" value="cancel">Cancel</button>
-        <button class="btn btn-primary" id="confirm-purchase" value="default" type="button">Confirm in Phantom</button>
+      <div class="showcase">
+        <div class="tank-art">
+          <img id="poster" src="images/game/vanguard.png" loading="lazy" alt="Vanguard tank">
+        </div>
+        <div class="specs" aria-live="polite" aria-atomic="true">
+          <h3 id="chassis">Vanguard</h3>
+          <p id="description">A balanced starter tank. Learn the maps and leave room in your loadout for power-ups.</p>
+          <dl id="stats"></dl>
+          <a class="btn gold" href="https://play.battlecities.com/?arrival=main-site"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Play now</a>
+        </div>
+      </div>
+      <div class="loadout">
+        <h3>Power-ups</h3>
+        <div class="boosts" role="group" aria-label="Power-up guide">
+          <button data-boost="shield" aria-pressed="true"><img loading="lazy" src="images/game/shield.png" alt="">Shield</button>
+          <button data-boost="defence" aria-pressed="false"><img loading="lazy" src="images/game/defence.png" alt="">Base defence</button>
+          <button data-boost="freeze" aria-pressed="false"><img loading="lazy" src="images/game/freeze.png" alt="">Freeze</button>
+          <button data-boost="speed" aria-pressed="false"><img loading="lazy" src="images/game/speed.png" alt="">Speed</button>
+          <button data-boost="star" aria-pressed="false"><img loading="lazy" src="images/game/star.png" alt="">Star</button>
+          <button data-boost="life" aria-pressed="false"><img loading="lazy" src="images/game/life.png" alt="">Extra life</button>
+        </div>
+        <p id="boost-detail" aria-live="polite">Shield temporarily protects your tank from damage.</p>
       </div>
     </div>
-  </form>
-</dialog>
-
-<!-- ================= ROADMAP / TIMELINE ================= -->
-<section class="timeline" id="timeline">
-  <div class="sec-head reveal">
-    <div class="sec-tag"><svg data-lucide="calendar-clock" class="icon"></svg>Roadmap</div>
-    <h2>Project Timeline</h2>
-    <p>What’s live, what’s next, and how BattleCities is expanding through 2026.</p>
-  </div>
-  <div class="timeline-list w-100">
-    <div class="tl-item done reveal">
-      <div class="tl-dot"></div>
-      <div class="tl-marker mono">Mar 2026</div>
-      <div class="tl-body">
-        <h3><svg data-lucide="globe-2" class="icon"></svg>Website Launch</h3>
-        <p>The BattleCities website goes live with project details, updates, and early access information.</p>
+  </section>
+  <section class="missions section" id="missions" aria-labelledby="mission-heading">
+    <div class="wrap">
+      <h2 id="mission-heading">Social <em>missions</em></h2>
+      <p>Sign in with Phantom to earn fuel for your next battle.</p>
+      <div class="tasks">
+        <article data-task="follow">
+          <img src="images/game/follow.png" alt="" width="110" height="110" loading="lazy">
+          <h3>Follow on X</h3>
+          <p>Follow @BattleCitiesHQ.</p>
+          <span class="fuel">+5 Fuel</span>
+          <a class="btn metal" href="#missions" data-action="sign-in">Sign in</a>
+        </article>
+        <article data-task="repost">
+          <img src="images/game/repost.png" alt="" width="110" height="110" loading="lazy">
+          <h3>Repost</h3>
+          <p>Share the campaign post on X.</p>
+          <span class="fuel">Campaign fuel</span>
+          <a class="btn metal" href="#missions" data-action="sign-in">Sign in</a>
+        </article>
+        <article data-task="comment">
+          <img src="images/game/comment.png" alt="" width="110" height="110" loading="lazy">
+          <h3>Reply</h3>
+          <p>Join the conversation on X.</p>
+          <span class="fuel">Campaign fuel</span>
+          <a class="btn metal" href="#missions" data-action="sign-in">Sign in</a>
+        </article>
+        <article data-task="discord">
+          <img src="images/game/discord.png" alt="" width="110" height="110" loading="lazy">
+          <h3>Join Discord</h3>
+          <p>Verify your server membership.</p>
+          <span class="fuel">+5 Fuel</span>
+          <a class="btn metal" href="#missions" data-action="sign-in">Sign in</a>
+        </article>
+      </div>
+      <div class="feedback">
+        <span id="mission-message" role="status"></span>
+        <button id="refresh-tasks">Refresh missions</button>
       </div>
     </div>
-    <div class="tl-item done reveal">
-      <div class="tl-dot"></div>
-      <div class="tl-marker mono">Apr 2026</div>
-      <div class="tl-body">
-        <h3><svg data-lucide="gamepad-2" class="icon"></svg>Web Game Launch</h3>
-        <p>The browser game launches, opening the first playable BattleCities experience.</p>
+  </section>
+
+  <section class="timeline section" id="timeline" aria-labelledby="timeline-heading">
+    <div class="wrap" id="news">
+      <h2 id="timeline-heading">Project <em>timeline</em></h2>
+      <ol class="milestones">
+        <li>
+          <a href="https://github.com/CryptoSodi/BattleCitiesUnity/releases/tag/v0.1.3" target="_blank" rel="noopener">
+            <span class="medallion"><img src="images/game/crest.png" alt="" loading="lazy"></span>
+            <time datetime="2026-10-04">Oct 4, 2026</time>
+            <strong>Unity web release v0.1.3 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></strong>
+          </a>
+        </li>
+        <li>
+          <a href="https://x.com/BattleCitiesHQ/status/2127764662095900989" target="_blank" rel="noopener">
+            <span class="medallion"><img src="images/game/trophy.png" alt="" loading="lazy"></span>
+            <time datetime="2026-10-15">Oct 15, 2026</time>
+            <strong>1st place at MagicBlock Blitz V9 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></strong>
+          </a>
+        </li>
+        <li>
+          <a href="https://solanamobile.com/blog/clock-in-hackathon-winners" target="_blank" rel="noopener">
+            <span class="medallion"><img src="images/game/star.png" alt="" loading="lazy"></span>
+            <time datetime="2026-11-10">Nov 10, 2026</time>
+            <strong>4th place at Solana Mobile CLOCK IN <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></strong>
+          </a>
+        </li>
+        <li>
+          <a href="https://x.com/BattleCitiesHQ/status/2127764662095900989" target="_blank" rel="noopener">
+            <span class="medallion"><svg class="icon" aria-hidden="true"><use href="#solana"/></svg></span>
+            <time datetime="2026-12-01">Dec 1, 2026</time>
+            <strong>Solana Seeker launch announcement <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></strong>
+          </a>
+        </li>
+        <li>
+          <a href="https://x.com/BattleCitiesHQ/status/2131045225359647036" target="_blank" rel="noopener">
+            <span class="medallion"><img src="images/game/follow.png" alt="" loading="lazy"></span>
+            <time datetime="2026-12-10">Dec 10, 2026</time>
+            <strong>Meet the developer on Indies on Solana <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></strong>
+          </a>
+        </li>
+      </ol>
+      <div class="community">
+        <span class="squad" aria-hidden="true">
+          <img src="images/game/commander-pilot.png" alt="" loading="lazy" width="512" height="512">
+          <img src="images/game/commander-beret.png" alt="" loading="lazy" width="512" height="512">
+          <img src="images/game/commander-officer.png" alt="" loading="lazy" width="512" height="512">
+        </span>
+        <h3>Find your squad</h3>
+        <div>
+          <a class="btn metal" href="https://discord.gg/wdWa7SrbQc" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg>Discord</a>
+          <button class="btn gold" id="cherryChatLauncher" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg>Battle chat</button>
+        </div>
+        <div class="presence-hud" hidden><span id="online-count"></span> online · <span id="in-game-count"></span> playing</div>
       </div>
     </div>
-    <div class="tl-item done reveal">
-      <div class="tl-dot"></div>
-      <div class="tl-marker mono">May 2026</div>
-      <div class="tl-body">
-        <h3><svg data-lucide="smartphone" class="icon"></svg>Seeker Launch</h3>
-        <p>BattleCities arrives on Solana Seeker for the Solana mobile community.</p>
-      </div>
-    </div>
-    <div class="tl-item next reveal">
-      <div class="tl-dot"></div>
-      <div class="tl-marker mono">Oct 2026</div>
-      <div class="tl-body">
-        <h3><svg data-lucide="smartphone" class="icon"></svg>Play Solana + Google Play Launch</h3>
-        <p>BattleCities expands to Play Solana and Google Play, bringing the game to more players.</p>
-      </div>
-    </div>
-    <div class="tl-item next reveal">
-      <div class="tl-dot"></div>
-      <div class="tl-marker mono">Nov 2026</div>
-      <div class="tl-body">
-        <h3><svg data-lucide="users" class="icon"></svg>Ecosystem Expansion</h3>
-        <p>Community rewards, partnerships, and new BATC utility begin rolling out across the ecosystem.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= FAQ ================= -->
-<section id="faq">
-  <div class="sec-head reveal">
-    <div class="sec-tag"><svg data-lucide="help-circle" class="icon"></svg>Need To Know</div>
-    <h2>Frequently Asked Questions</h2>
-    <p>Straight answers about the game, token utility, and community.</p>
-  </div>
-
-  <!-- name="faq-group" makes only one <details> open at a time natively; script.js adds a JS fallback -->
-  <div class="faq-list reveal">
-    <details class="faq-item" name="faq-group" open>
-      <summary>
-        <span class="faq-q"><svg data-lucide="cat" class="icon q-icon"></svg>What exactly is $BATC?</span>
-        <svg data-lucide="chevron-down" class="icon chev"></svg>
-      </summary>
-      <div class="faq-answer">$BATC is the planned BattleCities SPL token on Solana with a fixed 50,000,000 supply. The mint address will be published when the token launches—ignore any address shared before that announcement.</div>
-    </details>
-
-
-    <details class="faq-item" name="faq-group">
-      <summary>
-        <span class="faq-q"><svg data-lucide="lock" class="icon q-icon"></svg>Is the contract and liquidity actually locked?</span>
-        <svg data-lucide="chevron-down" class="icon chev"></svg>
-      </summary>
-      <div class="faq-answer">The BATC mint and liquidity are not live yet. Their addresses, authority settings, and lock details will be published for independent on-chain verification before launch.</div>
-    </details>
-
-
-    <details class="faq-item" name="faq-group">
-      <summary>
-        <span class="faq-q"><svg data-lucide="triangle-alert" class="icon q-icon"></svg>Is $BATC risky? Should I be worried?</span>
-        <svg data-lucide="chevron-down" class="icon chev"></svg>
-      </summary>
-      <div class="faq-answer">Yes — like any early-stage crypto asset, $BATC is highly volatile and comes with no guaranteed returns. Only commit funds you can afford to lose, and always DYOR before buying.</div>
-    </details>
-  </div>
-</section>
-
-<!-- ================= FOOTER ================= -->
+  </section>
+</main>
 <footer>
-  <div class="footer-inner">
-    <div class="logo"><img class="footer-mark" src="images/battle-cities-mark.png" alt="Battle Cities"><span class="logo-text"><span class="glitch" data-text="BATTLE">BATTLE</span> <span class="footer-cities">CITIES</span></span></div>
-    <div class="foot-links">
-      <a href="whitepaper.html" data-deployment-url="whitepaper.html" data-deployment-arrival="whitepaper" data-deployment-label="WHITEPAPER v0.4"><svg data-lucide="file-text" class="icon"></svg>Whitepaper</a>
-      <a href="https://x.com/BattleCitiesHQ" target="_blank" rel="noopener noreferrer"><svg data-lucide="at-sign" class="icon"></svg>X / Twitter</a>
-      <a href="terms.html"><svg data-lucide="scroll-text" class="icon"></svg>Terms</a>
-      <a href="privacy.html"><svg data-lucide="shield-check" class="icon"></svg>Privacy</a>
-    </div>
-    <div class="mono">© 2026 $BATC — BUILT ON SOLANA</div>
+  <div class="wrap">
+    <a class="wordmark" href="#home" aria-label="Battle Cities home"><img src="images/game/crest.png" alt="" width="76" height="76"><span>Battle <b>Cities</b></span></a>
+    <span>© 2026 Battle Cities</span>
+    <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a>
+    <div class="socials"><a class="social" href="https://x.com/BattleCitiesHQ" target="_blank" rel="noopener" aria-label="Battle Cities on X"><svg class="icon" aria-hidden="true"><use href="#x"/></svg></a><a class="social" href="https://discord.gg/wdWa7SrbQc" target="_blank" rel="noopener" aria-label="Join Discord"><svg class="icon" aria-hidden="true"><use href="#discord"/></svg></a></div>
   </div>
 </footer>
+<dialog id="battle-chat" aria-labelledby="chat-title">
+  <button class="close" type="button" aria-label="Close dialog" data-close><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
+  <h2 id="chat-title">Battle <em>chat</em></h2>
+  <p id="chat-status" role="status"></p>
+  <button id="chat-retry" hidden>Retry</button>
+  <div id="chat-frame" hidden></div>
+</dialog>
 
-<!-- Cherry community chat: the SDK owns the floating panel; this button is
-     the site-native launcher Cherry intentionally leaves to the host app. -->
-<div class="cherry-chat-controls" id="cherryChatControls">
-  <div class="cherry-chat-status" id="cherryChatStatus" role="status" aria-live="polite" hidden>
-    <span id="cherryChatStatusText"></span>
-    <button type="button" id="cherryChatRetry" hidden>Retry</button>
-  </div>
-  <button
-    type="button"
-    class="cherry-chat-close"
-    id="cherryChatClose"
-    aria-label="Close Battle Cities community chat"
-    hidden
-  >
-    <svg data-lucide="x" aria-hidden="true"></svg>
-    <span>Close chat</span>
-  </button>
-  <button
-    type="button"
-    class="cherry-chat-launcher"
-    id="cherryChatLauncher"
-    aria-label="Toggle Battle Cities community chat"
-    aria-expanded="false"
-    aria-busy="true"
-    disabled
-  >
-    <svg data-lucide="message-circle" aria-hidden="true"></svg>
-    <span>BATTLE CHAT</span>
-    <i class="cherry-chat-led" aria-hidden="true"></i>
-  </button>
-</div>
-
-<!-- Page logic, moved out into its own file. Placed at the end of <body> so
-     all the elements above already exist in the DOM when it runs. -->
-<script src="js/script.js?v=20260907-game-deployment"></script>
-<script>
-document.addEventListener('contextmenu', e => e.preventDefault());
-
-document.addEventListener('keydown', e => {
-    const k = e.key.toLowerCase();
-
-    if (
-        e.key === 'F12' ||
-        (e.ctrlKey && k === 'u') ||
-        (e.ctrlKey && k === 's') ||
-        (e.ctrlKey && k === 'p') ||
-        (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))
-    ) {
-        e.preventDefault();
-    }
-});
-</script>
+<dialog id="seeker-guide" aria-labelledby="seeker-title">
+  <button class="close" type="button" aria-label="Close dialog" data-close><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
+  <svg class="icon" aria-hidden="true"><use href="#solana"/></svg>
+  <h2 id="seeker-title">Play on <em>Seeker</em></h2>
+  <p>On your Seeker, open this page and use the link below, or search for <strong>Battle Cities</strong> in the Solana dApp Store.</p>
+  <a href="solanadappstore://details?id=sol.battle.cities" class="btn gold">Open in dApp Store</a>
+  <p>On another Android device? Download the latest release directly from Battle Cities.</p>
+  <a href="https://github.com/CryptoSodi/BattleCitiesUnity/releases/latest/download/battlecities.apk" class="btn gold">Download Android APK</a>
+</dialog>
+<dialog id="wallet-panel" aria-labelledby="sign-in-title">
+  <button class="close" type="button" aria-label="Close dialog" data-close><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
+  <img src="images/game/phantom.png" alt="" loading="lazy" width="100" height="80">
+  <h2 id="sign-in-title">Connect <em>wallet</em></h2>
+  <p id="wallet-intro">Connect Phantom and sign a message to verify your Battle Cities account for social missions.</p>
+  <button class="btn gold" id="mission-wallet-connect">Connect Phantom</button>
+  <p id="mission-wallet-status" role="status"></p>
+  <a href="https://phantom.com/download" target="_blank" rel="noopener" id="get-phantom" hidden>Get Phantom <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  <a href="#missions" data-close>View missions <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+</dialog>
 </body>
 </html>
